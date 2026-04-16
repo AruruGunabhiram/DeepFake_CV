@@ -242,10 +242,53 @@ def load_model(ckpt_path, device):
     return model
 
 
+_face_cascade = None
+
+def _get_cascade():
+    global _face_cascade
+    if _face_cascade is None:
+        xml = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+        _face_cascade = cv2.CascadeClassifier(xml)
+    return _face_cascade
+
+
+def crop_face(img_bgr: "np.ndarray", margin: float = 0.30) -> "np.ndarray":
+    """Return a square face crop with `margin` padding on each side.
+    Falls back to centre crop if no face is detected."""
+    gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
+    faces = _get_cascade().detectMultiScale(
+        gray, scaleFactor=1.1, minNeighbors=5, minSize=(60, 60)
+    )
+    h, w = img_bgr.shape[:2]
+    if len(faces) == 0:
+        # centre-crop the middle 50% of the frame
+        cy, cx = h // 2, w // 2
+        half = min(h, w) // 4
+        x1, y1, x2, y2 = cx - half, cy - half, cx + half, cy + half
+    else:
+        # pick the largest detected face
+        x, y, fw, fh = max(faces, key=lambda f: f[2] * f[3])
+        pad_x = int(fw * margin)
+        pad_y = int(fh * margin)
+        x1 = max(0, x - pad_x)
+        y1 = max(0, y - pad_y)
+        x2 = min(w, x + fw + pad_x)
+        y2 = min(h, y + fh + pad_y)
+        # make square by expanding the shorter side
+        side = max(x2 - x1, y2 - y1)
+        cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
+        x1 = max(0, cx - side // 2)
+        y1 = max(0, cy - side // 2)
+        x2 = min(w, x1 + side)
+        y2 = min(h, y1 + side)
+    return img_bgr[y1:y2, x1:x2]
+
+
 def preprocess_image(path, size=IMAGE_SIZE, mean=MEAN, std=STD):
     img = cv2.imread(str(path))
     if img is None:
         raise ValueError(f"failed to read {path}")
+    img = crop_face(img)
     img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
     img = cv2.resize(img, (size, size), interpolation=cv2.INTER_CUBIC)
     x = torch.from_numpy(img).permute(2, 0, 1).float() / 255.0
