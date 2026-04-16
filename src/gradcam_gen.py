@@ -1,4 +1,5 @@
 import argparse
+import csv
 from pathlib import Path
 
 import cv2
@@ -8,7 +9,7 @@ import torch
 from xception_ffpp import build_transform, collect_image_paths, load_image_tensor, load_model
 
 
-MAX_IMAGES = 20
+MAX_IMAGES = 10
 
 
 def generate_gradcam(model, input_tensor, class_idx=1):
@@ -78,9 +79,22 @@ def main():
     transform = build_transform()
     model = load_model(str(ckpt_path), device)
 
-    image_paths = collect_image_paths(frames_dir, limit=MAX_IMAGES)
+    # Load top-N highest fake_prob frames from predictions.csv if available,
+    # otherwise fall back to alphabetical order
+    predictions_csv = Path("outputs/predictions.csv")
+    if predictions_csv.exists() and frames_dir.exists():
+        with open(predictions_csv) as f:
+            rows = list(csv.DictReader(f))
+        fake_rows = [r for r in rows if int(r["label"]) == 1]
+        fake_rows.sort(key=lambda r: float(r["fake_prob"]), reverse=True)
+        image_paths = [Path(r["path"]) for r in fake_rows[:MAX_IMAGES]
+                       if Path(r["path"]).exists()]
+        print(f"[gradcam] using top {len(image_paths)} fakes from predictions.csv")
+    else:
+        image_paths = collect_image_paths(frames_dir, limit=MAX_IMAGES)
+
     if not image_paths:
-        raise ValueError(f"no JPG images found in {frames_dir}")
+        raise ValueError(f"no images to process")
 
     for image_path in image_paths:
         image_bgr, input_tensor = load_image_tensor(image_path, transform)

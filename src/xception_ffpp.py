@@ -305,6 +305,9 @@ def load_image_tensor(image_path, transform=None):
     if image_bgr is None:
         raise ValueError(f"failed to read image: {image_path}")
 
+    # Crop to face so overlay and model input are spatially consistent
+    image_bgr = crop_face(image_bgr)
+
     image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
     image_rgb = cv2.resize(image_rgb, (IMAGE_SIZE, IMAGE_SIZE), interpolation=cv2.INTER_CUBIC)
     tensor = transform(image_rgb).unsqueeze(0)
