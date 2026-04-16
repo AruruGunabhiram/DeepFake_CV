@@ -58,11 +58,84 @@ def overlay_heatmap(image_bgr, cam, score, pred):
     return overlay
 
 
+COMPARE_N = 5
+LABEL_NAMES = {0: "real", 1: "fake"}
+
+
+def annotate(image_bgr, text, color=(255, 255, 255)):
+    out = image_bgr.copy()
+    cv2.putText(out, text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 0), 4, cv2.LINE_AA)
+    cv2.putText(out, text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2, cv2.LINE_AA)
+    return out
+
+
+def make_comparison(image_bgr, overlay, score, true_label):
+    """Stack original (annotated) and GradCAM overlay side-by-side."""
+    label_name = LABEL_NAMES.get(true_label, str(true_label))
+    left = annotate(image_bgr, f"label={label_name}  score={score:.4f}")
+    right = annotate(overlay, f"GradCAM  score={score:.4f}")
+    h = max(left.shape[0], right.shape[0])
+
+    def pad_height(img, target_h):
+        if img.shape[0] < target_h:
+            pad = np.zeros((target_h - img.shape[0], img.shape[1], 3), dtype=np.uint8)
+            return np.vstack([img, pad])
+        return img
+
+    return np.hstack([pad_height(left, h), pad_height(right, h)])
+
+
+def load_csv_rows(predictions_csv):
+    with open(predictions_csv) as f:
+        return list(csv.DictReader(f))
+
+
+def run_compare(model, device, transform, out_dir, predictions_csv):
+    compare_dir = out_dir / "compare"
+    compare_dir.mkdir(parents=True, exist_ok=True)
+
+    rows = load_csv_rows(predictions_csv)
+
+    fake_rows = sorted(
+        [r for r in rows if int(r["label"]) == 1],
+        key=lambda r: float(r["fake_prob"]),
+        reverse=True,
+    )
+    real_rows = sorted(
+        [r for r in rows if int(r["label"]) == 0],
+        key=lambda r: float(r["fake_prob"]),
+    )
+
+    selected = [
+        (r, 1) for r in fake_rows[:COMPARE_N] if Path(r["path"]).exists()
+    ] + [
+        (r, 0) for r in real_rows[:COMPARE_N] if Path(r["path"]).exists()
+    ]
+
+    if not selected:
+        raise ValueError("no valid image paths found in predictions.csv for --compare")
+
+    for row, true_label in selected:
+        image_path = Path(row["path"])
+        image_bgr, input_tensor = load_image_tensor(image_path, transform)
+        input_tensor = input_tensor.to(device)
+
+        cam, score, pred = generate_gradcam(model, input_tensor, class_idx=1)
+        overlay = overlay_heatmap(image_bgr, cam, score, pred)
+        comparison = make_comparison(image_bgr, overlay, score, true_label)
+
+        out_path = compare_dir / f"{image_path.stem}_cmp.jpg"
+        cv2.imwrite(str(out_path), comparison)
+        print(f"saved: {out_path}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ckpt", required=True)
     parser.add_argument("--frames_dir", required=True)
     parser.add_argument("--out_dir", required=True)
+    parser.add_argument("--compare", action="store_true",
+                        help="generate side-by-side comparison figures from predictions.csv")
     args = parser.parse_args()
 
     ckpt_path = Path(args.ckpt)
@@ -78,6 +151,13 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     transform = build_transform()
     model = load_model(str(ckpt_path), device)
+
+    if args.compare:
+        predictions_csv = Path("outputs/predictions.csv")
+        if not predictions_csv.exists():
+            raise FileNotFoundError("outputs/predictions.csv not found — run infer.py first")
+        run_compare(model, device, transform, out_dir, predictions_csv)
+        return
 
     # Load top-N highest fake_prob frames from predictions.csv if available,
     # filtered to paths under frames_dir; otherwise run inference on frames_dir.
@@ -96,7 +176,7 @@ def main():
         image_paths = collect_image_paths(frames_dir, limit=MAX_IMAGES)
 
     if not image_paths:
-        raise ValueError(f"no images to process")
+        raise ValueError("no images to process")
 
     for image_path in image_paths:
         image_bgr, input_tensor = load_image_tensor(image_path, transform)

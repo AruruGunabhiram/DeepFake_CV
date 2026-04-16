@@ -1,0 +1,51 @@
+\documentclass[sigconf]{acmart}
+
+%% Remove ACM reference format and copyright for course submission
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+
+\graphicspath{{../}}
+
+%%
+%% Title and authors
+%%
+\title{Visual Deepfake Detection Using Pretrained XceptionNet on FaceForensics++}
+
+\author{Gunabhiram Aruru}
+\affiliation{%
+  \institution{University of Colorado Boulder}
+  \department{CSCI 5722 Computer Vision}
+}
+\email{gunabhiram.a@colorado.edu}
+
+%%
+%% Document body
+%%
+\begin{document}
+
+\maketitle
+
+\input{abstract}
+
+\input{introduction}
+
+\input{related_work}
+
+\input{methodology}
+
+\input{results}
+
+\input{discussion}
+
+%%
+%% References
+%%
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}
