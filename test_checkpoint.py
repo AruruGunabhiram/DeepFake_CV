@@ -1,38 +1,32 @@
 import os
 import sys
+import torch
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
-sys.path.insert(0, SRC)
 
-import torch
-from networks.xception import Xception
+if SRC not in sys.path:
+    sys.path.insert(0, SRC)
 
-ckpt_path = os.path.join(ROOT, "weights", "xception_best.pth")
+from xception_ffpp import Xception, BACKBONE_CONFIG, extract_backbone_state_dict
 
-model = Xception(num_classes=2)
-state = torch.load(ckpt_path, map_location="cpu")
+def main():
+    ckpt_path = os.path.join(ROOT, "weights", "xception_best.pth")
 
-print("Checkpoint type:", type(state))
+    if not os.path.exists(ckpt_path):
+        raise FileNotFoundError(f"Checkpoint not found: {ckpt_path}")
 
-if isinstance(state, dict):
-    print("Top-level keys:", list(state.keys())[:20])
+    ckpt = torch.load(ckpt_path, map_location="cpu")
 
-    if "state_dict" in state:
-        state = state["state_dict"]
-        print("Using nested key: state_dict")
-    elif "model" in state:
-        state = state["model"]
-        print("Using nested key: model")
+    state_dict = extract_backbone_state_dict(ckpt)
 
-if isinstance(state, dict):
-    cleaned = {}
-    for k, v in state.items():
-        cleaned[k.replace("module.", "")] = v
-    state = cleaned
+    model = Xception(BACKBONE_CONFIG)
 
-missing, unexpected = model.load_state_dict(state, strict=False)
+    missing, unexpected = model.load_state_dict(state_dict, strict=True)
 
-print("\nMissing keys:", missing[:20])
-print("Unexpected keys:", unexpected[:20])
-print("\nCheckpoint load test completed.")
+    print("Checkpoint loaded successfully")
+    print("Missing keys:", missing)
+    print("Unexpected keys:", unexpected)
+
+if __name__ == "__main__":
+    main()
