@@ -1,3 +1,6 @@
+import matplotlib
+matplotlib.use('Agg')
+
 import os
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
 
@@ -24,7 +27,7 @@ from xception_ffpp import (
     preprocess_image,
 )
 
-DEFAULT_CKPT = "weights/xception_finetuned.pth"
+DEFAULT_CKPT = "weights/xception_best.pth"
 PLOT_OUT     = "outputs/video_scores.png"
 
 

@@ -80,16 +80,18 @@ def main():
     model = load_model(str(ckpt_path), device)
 
     # Load top-N highest fake_prob frames from predictions.csv if available,
-    # otherwise fall back to alphabetical order
+    # filtered to paths under frames_dir; otherwise run inference on frames_dir.
     predictions_csv = Path("outputs/predictions.csv")
-    if predictions_csv.exists() and frames_dir.exists():
+    if predictions_csv.exists():
+        frames_dir_resolved = frames_dir.resolve()
         with open(predictions_csv) as f:
             rows = list(csv.DictReader(f))
-        fake_rows = [r for r in rows if int(r["label"]) == 1]
+        under_dir = [r for r in rows if Path(r["path"]).resolve().is_relative_to(frames_dir_resolved)]
+        fake_rows = [r for r in under_dir if int(r["label"]) == 1]
         fake_rows.sort(key=lambda r: float(r["fake_prob"]), reverse=True)
         image_paths = [Path(r["path"]) for r in fake_rows[:MAX_IMAGES]
                        if Path(r["path"]).exists()]
-        print(f"[gradcam] using top {len(image_paths)} fakes from predictions.csv")
+        print(f"[gradcam] using top {len(image_paths)} fakes from predictions.csv under {frames_dir}")
     else:
         image_paths = collect_image_paths(frames_dir, limit=MAX_IMAGES)
 
