@@ -1,0 +1,27 @@
+%% === FILE: report/abstract.tex ===
+
+\begin{abstract}
+Deepfake videos, in which a person's face is computationally replaced or
+manipulated, pose growing threats to public trust and digital media
+integrity. This paper presents a frame-level deepfake detection pipeline
+built on XceptionNet, a deep convolutional architecture based on
+depthwise separable convolutions that has shown strong performance on
+facial forgery detection tasks. The model is initialized from pretrained
+weights distributed by DeepfakeBench and fine-tuned on a 420-frame
+subset of FaceForensics++ (FF++) at c40 compression, covering two
+manipulation methods: Deepfakes and FaceSwap. Fine-tuning unfreezes
+the classifier head and the final backbone blocks, using AdamW
+optimization with class-weighted cross-entropy loss to address label
+imbalance. After fine-tuning, the model achieves an AUC-ROC of 0.998,
+an F1 score of 0.989, and an accuracy of 98.6\% on the evaluation
+corpus. These numbers must be interpreted with caution: the train and
+validation splits are constructed by random frame shuffle rather than
+by video identity, meaning frames from the same source video appear in
+both splits. This leakage almost certainly inflates all reported
+metrics beyond what would be observed on a held-out video set.
+Gradient-weighted Class Activation Mapping (Grad-CAM) visualizations
+confirm that the model's attention concentrates on face and periocular
+regions, which is consistent with the spatial nature of face-swap
+artifacts. Limitations, failure modes, and directions for more rigorous
+evaluation are discussed.
+\end{abstract}

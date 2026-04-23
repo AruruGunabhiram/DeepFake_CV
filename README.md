@@ -35,8 +35,7 @@ be treated as in-sample estimates, not generalisation results.
 ## Setup
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu
-pip install opencv-python==4.13.0.92 numpy==2.4.3 pandas==3.0.2 scikit-learn==1.8.0 matplotlib==3.10.8
+pip install -r requirements.txt
 brew install ffmpeg   # macOS — or: sudo apt install ffmpeg
 ```
 
@@ -71,6 +70,32 @@ python src/gradcam_gen.py \
     --frames_dir data/fake \
     --out_dir outputs/gradcam
 ```
+
+**5. Generate GradCAM comparison figures using an existing predictions CSV:**
+```bash
+python src/gradcam_gen.py \
+    --ckpt weights/xception_best.pth \
+    --frames_dir data/fake \
+    --out_dir outputs/gradcam \
+    --compare \
+    --predictions_csv outputs/predictions.csv
+```
+
+**6. Run the video-level demo on a single FF++ clip:**
+```bash
+python src/predict_video.py \
+    --video data/raw/ffpp/manipulated_sequences/Deepfakes/c40/videos/183_253.mp4 \
+    --ckpt weights/xception_best.pth \
+    --plot_out outputs/video_scores.png
+```
+
+## Outputs
+- `outputs/predictions.csv`: per-frame fake probabilities with columns `path,label,fake_prob`
+- `outputs/roc_curve.png`: ROC curve generated from `outputs/predictions.csv`
+- `outputs/metrics_summary.txt`: text summary of Accuracy, F1, AUC-ROC, and selected threshold
+- `outputs/gradcam/`: top-scoring GradCAM overlays for the selected frame directory
+- `outputs/gradcam/compare/`: side-by-side original vs GradCAM comparison figures
+- `outputs/video_scores.png`: frame-by-frame fake probability plot for a single video demo
 
 ## Limitations
 - Small sample: 30 source videos, ~420 frames. Performance estimates have high variance.

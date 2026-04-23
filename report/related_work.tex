@@ -1,0 +1,54 @@
+%% === FILE: report/related_work.tex ===
+
+\section{Related Work}
+
+\subsection{Deepfake Datasets}
+
+FaceForensics++ \cite{rossler2019faceforensics} is the most widely used
+benchmark for face forgery detection. It contains 1,000 original YouTube
+videos and their counterparts manipulated by five methods: Deepfakes,
+Face2Face, FaceSwap, NeuralTextures, and DeepFakeDetection. Videos are
+provided at three compression levels (raw, c23, c40), where c40
+represents heavy H.264 compression that substantially reduces artifact
+visibility. This work uses the c40 subset, which constitutes the hardest
+detection setting in the dataset.
+
+Celeb-DF v2 \cite{li2020celebdf} is a higher-quality deepfake dataset
+designed to reduce visible artifacts present in earlier benchmarks. It
+includes 590 real and 5,639 fake clips derived from celebrity interviews
+and is frequently used to measure cross-dataset generalization. Cross-
+dataset evaluation on Celeb-DF v2 was planned for this project but not
+completed due to time constraints; it is identified as a priority for
+future work.
+
+\subsection{Detection Architectures}
+
+Rossler et al.\ \cite{rossler2019faceforensics} demonstrated that
+XceptionNet \cite{chollet2017xception}, originally designed for image
+classification, serves as a strong deepfake detector when fine-tuned
+on FF++. XceptionNet replaces standard convolutions with depthwise
+separable convolutions organized into residual blocks, yielding a
+parameter-efficient model that captures fine-grained texture artifacts.
+DeepfakeBench \cite{yan2023deepfakebench} provides a standardized
+evaluation suite and pretrained checkpoints for multiple detectors,
+including the XceptionNet variant used in this project.
+
+\subsection{Explainability}
+
+Grad-CAM \cite{selvaraju2017gradcam} produces class-discriminative
+localization maps by computing the gradient of a target class score
+with respect to the feature maps of a convolutional layer, weighting
+channels by their mean gradient, and applying ReLU to retain only
+positive contributions. For face forgery detection, Grad-CAM
+visualizations have been used to confirm that detectors focus on
+manipulation-specific regions such as blending boundaries, periocular
+areas, and facial contours rather than background content.
+
+\subsection{Calibration}
+
+Guo et al.\ \cite{guo2017calibration} observe that modern deep networks
+tend to be overconfident, producing output probabilities that do not
+accurately reflect empirical accuracy. This concern is relevant to
+interpreting the near-perfect scores reported in Section~4, which are
+likely inflated by evaluation methodology rather than true
+generalization.

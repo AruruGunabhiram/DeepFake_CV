@@ -1,0 +1,127 @@
+%% === FILE: report/results.tex ===
+
+\section{Experiments and Results}
+
+\subsection{Evaluation Protocol}
+
+All metrics are computed on the 20\% validation split drawn from the
+420-frame corpus described in Section~3. Because the split is constructed
+by random frame shuffle without enforcing video-level separation, the
+validation set shares source videos with the training set. Metrics should
+therefore be interpreted as in-distribution, in-sample estimates; they
+do not reflect performance on unseen video identities.
+
+The classification threshold is selected by maximizing F1 score over the
+precision-recall curve computed on the validation set. Area under the
+ROC curve (AUC-ROC) is threshold-independent and is the primary
+ranking metric.
+
+\subsection{Quantitative Results}
+
+Table~\ref{tab:main_results} reports AUC-ROC, F1 score, and accuracy for
+two configurations: the pretrained-only baseline (DeepfakeBench weights,
+no fine-tuning, fixed threshold 0.5) and the fine-tuned model (threshold
+selected via max-F1 on the PR curve).
+
+\begin{table}[h]
+\centering
+\caption{Detection performance on the FF++ c40 validation split. The
+pretrained baseline uses a fixed threshold of 0.5; the fine-tuned model
+uses a threshold selected by maximizing F1 on the PR curve. Both are
+evaluated on the same frame corpus with the caveats described in
+Section~\ref{sec:leakage}.}
+\label{tab:main_results}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{AUC-ROC} & \textbf{F1} & \textbf{Accuracy} \\
+\midrule
+Pretrained only (no fine-tune) & 0.9026 & 0.7747 & 0.7452 \\
+Fine-tuned (ours)              & \textbf{0.998}  & \textbf{0.989}  & \textbf{0.986}  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The fine-tuned model improves AUC by approximately 0.095 points and F1
+by 0.214 points over the pretrained baseline. The mean predicted fake
+probability for real frames is approximately 0.02, and for fake frames
+approximately 0.97, yielding a separation gap of roughly 0.95. This
+near-perfect score distribution strongly suggests that the model has
+overfit to video-specific characteristics shared between the training
+and validation splits rather than to general manipulation artifacts.
+
+Table~\ref{tab:score_dist} summarizes the score distribution by class.
+
+\begin{table}[h]
+\centering
+\caption{Mean predicted fake probability by true class label after
+fine-tuning.}
+\label{tab:score_dist}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Class} & \textbf{Frames} & \textbf{Mean fake\_prob} \\
+\midrule
+Real  & 141 & $\approx 0.02$ \\
+Fake  & 279 & $\approx 0.97$ \\
+\midrule
+Separation gap & -- & $\approx 0.95$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{ROC Curve}
+
+Figure~\ref{fig:roc} shows the receiver operating characteristic curve
+for the fine-tuned model. The curve hugs the top-left corner across
+nearly all operating points, consistent with the reported AUC of 0.998.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{../outputs/roc_curve.png}
+\caption{ROC curve for the fine-tuned XceptionNet on the FF++ c40
+validation split (AUC = 0.998). The diagonal dashed line represents a
+random classifier. The near-ideal curve reflects in-sample evaluation
+on a corpus with video-level leakage between train and validation splits.}
+\label{fig:roc}
+\end{figure}
+
+\subsection{Grad-CAM Visualizations}
+
+Figure~\ref{fig:gradcam_row1} and Figure~\ref{fig:gradcam_row2} show
+Grad-CAM heatmaps for four high-confidence fake frames. In each image,
+the left panel shows the original face crop with the ground-truth label
+and predicted score; the right panel overlays the activation heatmap,
+where red and yellow indicate high activation and blue indicates low
+activation.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\linewidth]{../outputs/gradcam/fake_0.jpg}
+\hfill
+\includegraphics[width=0.48\linewidth]{../outputs/gradcam/fake_1.jpg}
+\caption{Grad-CAM heatmaps for two high-confidence fake frames (scores
+$\geq 0.97$). Activations concentrate on the periocular region and
+along the jaw boundary, consistent with blending artifacts introduced
+by the face-swap pipeline.}
+\label{fig:gradcam_row1}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\linewidth]{../outputs/gradcam/fake_2.jpg}
+\hfill
+\includegraphics[width=0.48\linewidth]{../outputs/gradcam/fake_3.jpg}
+\caption{Additional Grad-CAM heatmaps for fake frames. The model's
+attention varies across examples: some frames show strong activation
+around the mouth and chin, while others show distributed activation
+across the forehead and cheeks. This variance is consistent with the
+spatial variability of compression artifacts in c40 footage.}
+\label{fig:gradcam_row2}
+\end{figure}
+
+Across all ten examined fake frames, activation is predominantly
+concentrated within the face region rather than in the background,
+confirming that the model bases its predictions on facial content.
+Periocular areas and facial contours appear most consistently
+highlighted, which aligns with known artifact locations in identity-
+swap methods that struggle to seamlessly blend eye regions and skin
+tone boundaries.

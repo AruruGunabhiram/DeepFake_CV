@@ -1,0 +1,128 @@
+%% === FILE: report/discussion.tex ===
+
+\section{Discussion}
+
+\subsection{Metric Inflation from Video-Level Leakage}
+\label{sec:leakage}
+
+The most significant limitation of this evaluation is the absence of
+video-level train/validation separation. Frames are drawn from 30
+source videos, and the 80/20 split is applied to individual frames
+after pooling across all videos. Consequently, frames extracted from
+the same source video are distributed across both splits. Because
+consecutive frames from a single video share background, lighting,
+subject identity, and compression characteristics, a model can achieve
+near-perfect validation accuracy by memorizing video-specific features
+rather than learning generalizable manipulation cues.
+
+The jump from AUC 0.9026 (pretrained baseline) to AUC 0.998 (fine-
+tuned) on the same corpus is consistent with this failure mode. A
+properly constructed evaluation would enforce disjoint video IDs
+between training and validation, assign a separate held-out test split
+that is never used for threshold selection, and report metrics on the
+test split only. The results reported here should be treated as an
+upper bound on in-sample fit rather than an estimate of generalization.
+
+\subsection{Small Dataset Size and Variance}
+
+The full corpus consists of approximately 420 frames from 30 source
+videos. At this scale, performance estimates carry substantial variance.
+A shift of a few misclassified frames can move AUC and F1 by several
+percentage points. The pretrained baseline at AUC 0.9026 is a more
+credible estimate of the model's out-of-the-box capability, as it
+does not benefit from any optimization on the target corpus.
+
+\subsection{CPU-Only Constraint}
+
+All training and inference was performed on CPU without GPU
+acceleration. This constraint limits the feasible corpus size and
+number of training epochs. A batch size of 8 and 20 epochs on 336
+training frames required roughly 4 to 6 hours of wall-clock time.
+Larger-scale experiments, cross-dataset evaluation, and hyperparameter
+search are impractical under this constraint. GPU access would reduce
+compute time by approximately two orders of magnitude and enable
+training on the full FF++ dataset.
+
+\subsection{Single Dataset and Two Manipulation Methods}
+
+Results are reported on one dataset (FF++ c40) covering two
+manipulation methods (Deepfakes and FaceSwap). The excluded methods,
+Face2Face, NeuralTextures, and DeepFakeDetection, use fundamentally
+different synthesis approaches. Detectors trained on identity-swap
+artifacts may not transfer to expression-transfer or full-synthesis
+forgeries. Similarly, c40 compression suppresses high-frequency
+artifact signals; performance at lower compression (c23, raw) is
+expected to be substantially higher and less challenging.
+
+Cross-dataset evaluation on Celeb-DF v2 \cite{li2020celebdf} was
+planned but not completed. Prior work reports that FF++-trained models
+drop significantly on Celeb-DF v2 because the dataset was explicitly
+constructed to reduce the artifacts that earlier detectors exploited.
+This remains an important open evaluation for this pipeline.
+
+\subsection{Grad-CAM Limitations}
+
+The Grad-CAM implementation targets the output of \texttt{conv4/bn4},
+the final convolutional layer before global average pooling. At
+256$\times$256 input resolution, this layer produces an $8 \times 8$
+feature map, which is upsampled ninefold to overlay on the input.
+This coarse resolution means the heatmap identifies general face
+regions rather than precise pixel-level artifacts. Higher-resolution
+explanations could be obtained using Grad-CAM++ or Score-CAM applied
+to earlier, spatially finer layers, but those methods were not
+implemented within the project timeline.
+
+\subsection{Future Work}
+
+Several extensions would improve both the rigor and the scope of this
+pipeline.
+
+\textit{Disjoint video-level splits.} Reconstructing the train, val,
+and test splits with strictly disjoint video IDs is the most important
+next step. This single change would yield honest generalization
+estimates and is required before any conclusions about model quality
+can be drawn.
+
+\textit{Cross-dataset evaluation.} Running the fine-tuned model on
+Celeb-DF v2 \cite{li2020celebdf} would test whether representations
+learned on FF++ transfer to a higher-quality forgery dataset. Cross-
+dataset AUC is the standard benchmark for assessing detector
+robustness.
+
+\textit{Larger FF++ subset.} Expanding to the full 1,000-video FF++
+corpus (all five manipulation types, multiple compression levels) and
+using a proper test split would yield more statistically reliable
+performance estimates.
+
+\textit{Video-level aggregation.} The current pipeline classifies
+individual frames independently. Aggregating per-frame scores across
+all frames in a video, for example by taking the mean or the maximum,
+would produce a single video-level verdict that is more robust to
+occasional false positives on individual frames.
+
+\textit{GPU-accelerated training.} Access to a GPU would enable
+training for more epochs, with larger batch sizes, on a substantially
+larger corpus, and with more thorough hyperparameter search, all of
+which are necessary for competitive performance.
+
+\section{Conclusion}
+
+This paper presented a frame-level visual deepfake detection pipeline
+based on XceptionNet, fine-tuned on a 420-frame subset of
+FaceForensics++ at c40 compression. The fine-tuned model achieves an
+AUC-ROC of 0.998 and F1 of 0.989 on an in-sample validation set,
+compared to AUC 0.9026 and F1 0.7747 for the pretrained baseline with
+a fixed threshold. Grad-CAM visualizations confirm that model attention
+focuses on facial regions, particularly periocular areas and jaw
+boundaries, which is consistent with the spatial distribution of face-
+swap artifacts.
+
+The reported metrics are almost certainly inflated by same-video-ID
+overlap between training and validation splits and should not be
+interpreted as evidence of strong generalization. Constructing properly
+disjoint evaluation splits and running cross-dataset experiments on
+Celeb-DF v2 are the most important next steps. Despite these
+limitations, the pipeline demonstrates a complete and reproducible
+workflow for deepfake detection, from raw video ingestion through
+inference and spatial explanation, that can serve as a foundation for
+more rigorous follow-on work.

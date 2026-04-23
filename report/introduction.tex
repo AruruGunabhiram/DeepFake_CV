@@ -1,0 +1,44 @@
+%% === FILE: report/introduction.tex ===
+
+\section{Introduction}
+
+Synthetic media generation has advanced rapidly over the past decade,
+enabling the creation of photorealistic face-swap videos, commonly
+called deepfakes, with consumer-grade hardware. These forgeries present
+serious risks: fabricated evidence in legal proceedings, non-consensual
+intimate imagery, and large-scale political disinformation. Automated
+detection of manipulated facial video has therefore become an active
+area of computer vision research.
+
+The core detection challenge is that modern face-swap pipelines produce
+artifacts that are subtle at compressed quality levels, visually
+imperceptible to untrained observers, and inconsistent across
+manipulation methods. A detector trained on one forgery type may
+generalize poorly to another, making cross-dataset robustness a central
+evaluation concern.
+
+This project addresses binary frame-level deepfake classification: given
+a single video frame, the system must output a probability that the face
+has been manipulated. The approach relies on XceptionNet
+\cite{chollet2017xception}, a strong convolutional baseline for this
+task \cite{rossler2019faceforensics}, initialized from weights
+pretrained on a large FF++ corpus via DeepfakeBench
+\cite{yan2023deepfakebench} and fine-tuned on a small labeled subset.
+Gradient-weighted Class Activation Mapping (Grad-CAM)
+\cite{selvaraju2017gradcam} is applied to produce spatial explanations
+of model predictions, connecting detection performance to interpretable
+visual evidence.
+
+The primary contributions of this work are: (1) a reproducible
+CPU-only inference and fine-tuning pipeline for XceptionNet on FF++;
+(2) a quantitative evaluation including a pretrained-only baseline and
+a fine-tuned variant; and (3) Grad-CAM heatmaps that illustrate which
+facial regions drive classification decisions.
+
+The remainder of the paper is organized as follows. Section~2 reviews
+related work on deepfake datasets, detection architectures, and
+explainability methods. Section~3 describes the dataset, preprocessing,
+model architecture, fine-tuning procedure, and Grad-CAM implementation.
+Section~4 presents quantitative results and qualitative visualizations.
+Section~5 discusses limitations and future directions, and Section~6
+concludes.

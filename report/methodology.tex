@@ -1,0 +1,98 @@
+%% === FILE: report/methodology.tex ===
+
+\section{Methodology}
+
+\subsection{Dataset and Frame Extraction}
+
+The FaceForensics++ dataset \cite{rossler2019faceforensics} at c40
+compression is used as the primary data source. Access was obtained
+through the official request form. Ten videos are sampled from each of
+three categories: real (YouTube originals), Deepfakes, and FaceSwap
+manipulations, for a total of 30 source videos. The DeepFakeDetection
+method is excluded due to missing actor identity annotations in the
+available subset; Face2Face and NeuralTextures are excluded to keep the
+scope tractable for a single-model study.
+
+Frames are extracted at 1 frame per second using ffmpeg with a hard cap
+of 15 frames per source video. This yields approximately 141 real frames
+and 279 fake frames (139 Deepfakes, 140 FaceSwap), for a total corpus of
+approximately 420 labeled frames. All frames are stored as JPEG files
+with collision-safe naming that encodes manipulation method and video
+identity.
+
+\subsection{Preprocessing}
+
+Each frame is processed through a face detection and cropping step
+before model input. A Haar cascade frontal face detector is applied to
+the full frame; if a face is found, a square crop is taken around the
+largest detected face with a 30\% margin on each side. If no face is
+detected, a center crop covering the middle 50\% of the shorter image
+dimension is used as a fallback. The crop is resized to 256$\times$256
+pixels using bicubic interpolation, converted to RGB, normalized to
+floating point in $[0, 1]$, and standardized to mean 0.5 and standard
+deviation 0.5 per channel.
+
+\subsection{Model Architecture}
+
+XceptionNet \cite{chollet2017xception} is used as the detection backbone.
+The architecture consists of an entry flow (two conventional convolution
+layers followed by three residual depthwise separable blocks), a middle
+flow (eight repeated residual blocks), and an exit flow (two additional
+residual blocks followed by two separable convolution layers). A global
+average pooling layer and a fully connected classifier head
+(\texttt{last\_linear}) map the 2048-dimensional feature vector to two
+output logits (real and fake). The implementation follows the
+DeepfakeBench custom Xception class, which accepts 256$\times$256 inputs
+and uses the \texttt{last\_linear} naming convention for the classifier
+head.
+
+\subsection{Pretrained Weights and Fine-Tuning}
+
+The backbone is initialized from the \texttt{xception\_best.pth}
+checkpoint distributed by DeepfakeBench \cite{yan2023deepfakebench},
+which was trained on the full FF++ dataset. Loading uses strict key
+matching after stripping the \texttt{backbone.} prefix from checkpoint
+keys, which is required by the DeepfakeBench checkpoint format.
+
+Fine-tuning unfreezes the classifier head (\texttt{last\_linear}) and the
+seven latest backbone layers (\texttt{block10} through \texttt{block12},
+\texttt{conv3}, \texttt{conv4}, \texttt{bn3}, \texttt{bn4}), leaving all
+earlier layers frozen. This two-tier setup adapts the task-specific
+representations near the output while preserving low-level features
+learned during pretraining. Differential learning rates are used:
+$10^{-3}$ for the head and $10^{-5}$ for the unfrozen backbone blocks.
+The optimizer is AdamW with weight decay $10^{-4}$.
+
+To address the 141:279 class imbalance, CrossEntropyLoss is weighted
+inversely proportional to class frequency: $w_c = N / (2 \cdot N_c)$,
+where $N$ is the total number of training samples and $N_c$ is the count
+for class $c$. Training runs for 20 epochs with a batch size of 8. All
+computation is performed on CPU; no GPU is used.
+
+The dataset is split into training (80\%) and validation (20\%) subsets
+by random shuffle of individual frames. \textbf{Importantly, this split
+does not enforce video-level separation}: frames extracted from the same
+source video may appear in both the training and validation sets. This
+choice was made for simplicity but introduces data leakage that inflates
+validation metrics, as discussed in Section~5.
+
+\subsection{Grad-CAM Explainability}
+
+Gradient-weighted Class Activation Mapping
+\cite{selvaraju2017gradcam} is applied to generate spatial explanations
+for model predictions. The target layer is the output of the final
+separable convolution block (\texttt{conv4/bn4}), which produces feature
+maps of size $8 \times 8$ at 256$\times$256 input resolution. For each
+image, the gradient of the fake-class logit with respect to each spatial
+position in the feature map is computed via a backward pass. Channel
+weights are obtained by global average pooling over the spatial
+dimensions of the gradient tensor, and a weighted sum over channels is
+computed, followed by ReLU to retain only positive activations. The
+resulting $8 \times 8$ map is upsampled to the input resolution using
+bicubic interpolation, normalized to $[0, 1]$, and overlaid on the face
+crop using the JET colormap at an opacity of 0.4.
+
+Heatmaps are generated for the ten highest-scoring fake frames and the
+five lowest-scoring (most confidently real) frames to produce side-by-
+side comparison figures. This selection highlights the spatial patterns
+that distinguish the two classes.

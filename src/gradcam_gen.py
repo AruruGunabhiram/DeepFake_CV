@@ -135,7 +135,9 @@ def main():
     parser.add_argument("--frames_dir", required=True)
     parser.add_argument("--out_dir", required=True)
     parser.add_argument("--compare", action="store_true",
-                        help="generate side-by-side comparison figures from predictions.csv")
+                        help="generate side-by-side comparison figures from --predictions_csv")
+    parser.add_argument("--predictions_csv", default=None,
+                        help="path to predictions.csv, required when --compare is set")
     args = parser.parse_args()
 
     ckpt_path = Path(args.ckpt)
@@ -153,41 +155,35 @@ def main():
     model = load_model(str(ckpt_path), device)
 
     if args.compare:
-        predictions_csv = Path("outputs/predictions.csv")
+        if not args.predictions_csv:
+            parser.error("--compare requires --predictions_csv")
+        predictions_csv = Path(args.predictions_csv)
         if not predictions_csv.exists():
-            raise FileNotFoundError("outputs/predictions.csv not found — run infer.py first")
+            raise FileNotFoundError(f"{predictions_csv} not found — run infer.py first")
         run_compare(model, device, transform, out_dir, predictions_csv)
         return
 
-    # Load top-N highest fake_prob frames from predictions.csv if available,
-    # filtered to paths under frames_dir; otherwise run inference on frames_dir.
-    predictions_csv = Path("outputs/predictions.csv")
-    if predictions_csv.exists():
-        frames_dir_resolved = frames_dir.resolve()
-        with open(predictions_csv) as f:
-            rows = list(csv.DictReader(f))
-        under_dir = [r for r in rows if Path(r["path"]).resolve().is_relative_to(frames_dir_resolved)]
-        fake_rows = [r for r in under_dir if int(r["label"]) == 1]
-        fake_rows.sort(key=lambda r: float(r["fake_prob"]), reverse=True)
-        image_paths = [Path(r["path"]) for r in fake_rows[:MAX_IMAGES]
-                       if Path(r["path"]).exists()]
-        print(f"[gradcam] using top {len(image_paths)} fakes from predictions.csv under {frames_dir}")
-    else:
-        image_paths = collect_image_paths(frames_dir, limit=MAX_IMAGES)
+    # Default path: run inference on every image in frames_dir, sort by
+    # fake_prob descending, visualise the top MAX_IMAGES.
+    all_paths = collect_image_paths(frames_dir)
+    if not all_paths:
+        raise ValueError(f"no images found in {frames_dir}")
 
-    if not image_paths:
-        raise ValueError("no images to process")
-
-    for image_path in image_paths:
+    print(f"[gradcam] scoring {len(all_paths)} images from {frames_dir}")
+    scored = []
+    for image_path in all_paths:
         image_bgr, input_tensor = load_image_tensor(image_path, transform)
         input_tensor = input_tensor.to(device)
-
         cam, score, pred = generate_gradcam(model, input_tensor, class_idx=1)
-        overlay = overlay_heatmap(image_bgr, cam, score, pred)
+        scored.append((image_path, image_bgr, cam, score, pred))
 
+    scored.sort(key=lambda t: t[3], reverse=True)
+
+    for image_path, image_bgr, cam, score, pred in scored[:MAX_IMAGES]:
+        overlay = overlay_heatmap(image_bgr, cam, score, pred)
         out_path = out_dir / image_path.name
         cv2.imwrite(str(out_path), overlay)
-        print(f"saved: {out_path}")
+        print(f"saved: {out_path}  (score={score:.4f})")
 
 
 if __name__ == "__main__":
