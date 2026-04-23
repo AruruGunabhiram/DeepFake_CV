@@ -10,3 +10,12 @@ __pycache__/
 .mypy_cache/
 .ipynb_checkpoints/
 .DS_Store
+
+# LaTeX build artifacts (keep .tex/.bib sources, optionally keep main.pdf)
+report/*.aux
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+report/*.toc
