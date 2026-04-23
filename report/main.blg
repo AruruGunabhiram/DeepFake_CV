@@ -1,0 +1,69 @@
+This is BibTeX, Version 0.99e (TeX Live 2026)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: ACM-Reference-Format.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Database file #1: refs.bib
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 9000 items from 6000.
+Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
+Reallocated global_strs (elt_size=200001) to 20 items from 10.
+Reallocated glb_str_end (elt_size=4) to 20 items from 10.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Warning--empty publisher in chollet2017xception
+Warning--empty address in chollet2017xception
+Warning--empty publisher in guo2017calibration
+Warning--empty address in guo2017calibration
+Warning--empty publisher in li2020celebdf
+Warning--empty address in li2020celebdf
+Warning--empty publisher in rossler2019faceforensics
+Warning--empty address in rossler2019faceforensics
+Warning--empty publisher in selvaraju2017gradcam
+Warning--empty address in selvaraju2017gradcam
+Warning--empty publisher in yan2023deepfakebench
+Warning--empty address in yan2023deepfakebench
+Warning--page numbers missing in both pages and numpages fields in yan2023deepfakebench
+You've used 6 entries,
+            6273 wiz_defined-function locations,
+            1549 strings with 19599 characters,
+and the built_in function-call counts, 7586 in all, are:
+= -- 772
+> -- 252
+< -- 0
++ -- 84
+- -- 82
+* -- 527
+:= -- 723
+add.period$ -- 29
+call.type$ -- 6
+change.case$ -- 50
+chr.to.int$ -- 6
+cite$ -- 19
+duplicate$ -- 742
+empty$ -- 514
+format.name$ -- 102
+if$ -- 1787
+int.to.chr$ -- 2
+int.to.str$ -- 1
+missing$ -- 30
+newline$ -- 81
+num.names$ -- 42
+pop$ -- 346
+preamble$ -- 1
+purify$ -- 98
+quote$ -- 0
+skip$ -- 280
+stack$ -- 0
+substring$ -- 563
+swap$ -- 72
+text.length$ -- 0
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 180
+warning$ -- 13
+while$ -- 37
+width$ -- 0
+write$ -- 145
+(There were 13 warnings)

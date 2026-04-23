@@ -1,0 +1,109 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{6}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{} and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showURL}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showURL #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[Chollet(2017)]%
+        {chollet2017xception}
+\bibfield{author}{\bibinfo{person}{Fran{\c{c}}ois Chollet}.}
+  \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Xception: Deep Learning with Depthwise Separable
+  Convolutions}. In \bibinfo{booktitle}{\emph{Proceedings of the IEEE
+  Conference on Computer Vision and Pattern Recognition (CVPR)}}.
+  \bibinfo{pages}{1251--1258}.
+\newblock
+
+
+\bibitem[Guo et~al\mbox{.}(2017)]%
+        {guo2017calibration}
+\bibfield{author}{\bibinfo{person}{Chuan Guo}, \bibinfo{person}{Geoff Pleiss},
+  \bibinfo{person}{Yu Sun}, {and} \bibinfo{person}{Kilian~Q. Weinberger}.}
+  \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{On Calibration of Modern Neural Networks}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 34th International Conference on
+  Machine Learning (ICML)}}. \bibinfo{pages}{1321--1330}.
+\newblock
+
+
+\bibitem[Li et~al\mbox{.}(2020)]%
+        {li2020celebdf}
+\bibfield{author}{\bibinfo{person}{Yuezun Li}, \bibinfo{person}{Xin Yang},
+  \bibinfo{person}{Pu Sun}, \bibinfo{person}{Honggang Qi}, {and}
+  \bibinfo{person}{Siwei Lyu}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Celeb-{DF}: A Large-Scale Challenging Dataset for
+  {DeepFake} Forensics}. In \bibinfo{booktitle}{\emph{Proceedings of the
+  IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}}.
+  \bibinfo{pages}{3207--3216}.
+\newblock
+
+
+\bibitem[Rossler et~al\mbox{.}(2019)]%
+        {rossler2019faceforensics}
+\bibfield{author}{\bibinfo{person}{Andreas Rossler}, \bibinfo{person}{Davide
+  Cozzolino}, \bibinfo{person}{Luisa Verdoliva}, \bibinfo{person}{Christian
+  Riess}, \bibinfo{person}{Justus Thies}, {and} \bibinfo{person}{Matthias
+  Nie{\ss}ner}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{{FaceForensics++}: Learning to Detect Manipulated
+  Facial Images}. In \bibinfo{booktitle}{\emph{Proceedings of the IEEE/CVF
+  International Conference on Computer Vision (ICCV)}}. \bibinfo{pages}{1--11}.
+\newblock
+
+
+\bibitem[Selvaraju et~al\mbox{.}(2017)]%
+        {selvaraju2017gradcam}
+\bibfield{author}{\bibinfo{person}{Ramprasaath~R. Selvaraju},
+  \bibinfo{person}{Michael Cogswell}, \bibinfo{person}{Abhishek Das},
+  \bibinfo{person}{Ramakrishna Vedantam}, \bibinfo{person}{Devi Parikh}, {and}
+  \bibinfo{person}{Dhruv Batra}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{{Grad-CAM}: Visual Explanations from Deep Networks
+  via Gradient-Based Localization}. In \bibinfo{booktitle}{\emph{Proceedings of
+  the IEEE International Conference on Computer Vision (ICCV)}}.
+  \bibinfo{pages}{618--626}.
+\newblock
+
+
+\bibitem[Yan et~al\mbox{.}(2023)]%
+        {yan2023deepfakebench}
+\bibfield{author}{\bibinfo{person}{Zhiyuan Yan}, \bibinfo{person}{Yong Zhang},
+  \bibinfo{person}{Yuchen Fan}, {and} \bibinfo{person}{Baoyuan Wu}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{{DeepfakeBench}: A Comprehensive Benchmark of
+  Deepfake Detection}. In \bibinfo{booktitle}{\emph{Advances in Neural
+  Information Processing Systems (NeurIPS)}}.
+\newblock
+
+
+\end{thebibliography}
